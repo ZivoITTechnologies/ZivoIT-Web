@@ -57,7 +57,10 @@ header a,header span{white-space:nowrap}
 @media (max-width:760px){.cgfx{display:none}.cpanel h4,.cpd{padding-right:0!important}}
 @keyframes orbspot{0%,9%,100%{background:rgba(6,49,105,.06);color:#063169;border-color:rgba(6,49,105,.18);box-shadow:0 0 0 0 rgba(4,190,204,0);scale:1}4.5%{background:#03539A;color:#fff;border-color:#04BECC;box-shadow:0 0 0 6px rgba(4,190,204,.2),0 12px 28px rgba(3,83,154,.35);scale:1.14}}
 /* Technology stack layers */
-.lyr{transition:translate .35s cubic-bezier(.22,1,.36,1),opacity .35s,box-shadow .35s;animation:lyrIn linear both;animation-timeline:view();animation-range:entry 0% entry calc(55% + var(--i) * 9%)}
+.lyr{transition:translate .35s cubic-bezier(.22,1,.36,1),opacity .35s,box-shadow .35s;animation:lyrIn linear both,lyrSpot linear both;animation-timeline:view(),view();animation-range:entry 0% entry calc(55% + var(--i) * 9%),cover 0% cover 100%}
+@keyframes lyrSpot{0%,42%,58%,100%{translate:0 0;scale:1;outline:3px solid rgba(4,190,204,0);outline-offset:6px}50%{translate:0 -4px;scale:1.025;outline:3px solid rgba(4,190,204,.6);outline-offset:4px}}
+.tdot{animation:dotSpot linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+@keyframes dotSpot{0%,42%,58%,100%{scale:1;background:#fff;box-shadow:0 0 0 0 rgba(4,190,204,0)}50%{scale:1.5;background:#04BECC;box-shadow:0 0 0 6px rgba(4,190,204,.25)}}
 @keyframes lyrIn{from{opacity:0;transform:translateY(-36px)}to{opacity:1;transform:none}}
 .tstack:hover .lyr{opacity:.55}.tstack .lyr:hover{opacity:1;translate:0 -6px;box-shadow:0 14px 0 rgba(6,49,105,.12),0 30px 50px rgba(3,83,154,.22)!important}
 .tchip{transition:background .25s,border-color .25s}.lyr:hover .tchip{border-color:#04BECC!important}
