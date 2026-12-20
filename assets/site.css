@@ -55,6 +55,7 @@ header a,header span{white-space:nowrap}
 @media (max-width:760px){.iti{width:42px!important;height:42px!important}.itl b{font-size:21px!important}}
 .ctab{transition:background .3s,color .3s,translate .3s,box-shadow .3s}.ctab:hover{translate:6px 0;box-shadow:0 14px 30px rgba(6,49,105,.14)}.ctab .cta{opacity:.35;transition:opacity .3s,translate .3s}.ctab[aria-selected="true"] .cta,.ctab:hover .cta{opacity:1;translate:4px 0}.cpanel{transition:background .3s}.xlink{transition:border-color .3s,translate .3s,box-shadow .3s}.xlink:hover{border-color:#04BECC!important;translate:0 -4px;box-shadow:0 20px 40px rgba(6,49,105,.12)}
 @media (max-width:760px){.cgfx{display:none}.cpanel h4,.cpd{padding-right:0!important}}
+@keyframes orbspot{0%,9%,100%{background:rgba(6,49,105,.06);color:#063169;border-color:rgba(6,49,105,.18);box-shadow:0 0 0 0 rgba(4,190,204,0);scale:1}4.5%{background:#03539A;color:#fff;border-color:#04BECC;box-shadow:0 0 0 6px rgba(4,190,204,.2),0 12px 28px rgba(3,83,154,.35);scale:1.14}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 
