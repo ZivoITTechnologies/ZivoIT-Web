@@ -628,3 +628,24 @@ void main(){
   /* The switch flag only lives for one page change. */
   try { sessionStorage.removeItem('zvSwitch'); } catch (_) {}
 })();
+
+/* Technology stack: highlight the layer nearest the middle of the visible screen (smooth CSS transitions) */
+(function () {
+  var ls = Array.prototype.slice.call(document.querySelectorAll('.lyr'));
+  if (!ls.length) return;
+  var cur = -1, raf = 0;
+  function pick() {
+    raf = 0;
+    var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0, mid = (pad + window.innerHeight) / 2;
+    var best = -1, bd = 1e9;
+    ls.forEach(function (l, i) { var r = l.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < bd) { bd = d; best = i; } });
+    if (bd > 170) best = -1;
+    if (best === cur) return;
+    cur = best;
+    ls.forEach(function (l, i) { l.setAttribute('data-on', i === best ? 'true' : 'false'); });
+  }
+  function onScroll() { if (!raf) raf = requestAnimationFrame(pick); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  pick();
+})();
