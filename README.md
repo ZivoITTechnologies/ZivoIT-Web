@@ -10,13 +10,13 @@ No third-party scripts, no trackers, no forms: the smallest possible attack surf
 | assets/site.css, assets/site.js | All styles and interactions (globe, testimonials carousel, mobile menu, 3D dashboard). External files so a strict CSP (`script-src 'self'`) works |
 | assets/*.webp/svg/jpg/png | ZIVO IT logo, official Odoo logo, Earth texture (NASA Blue Marble, public domain), favicon, social share image |
 | robots.txt, sitemap.xml | Search engine crawl rules and sitemap |
-| server/nginx-security.conf | HTTPS/HSTS, security headers, CSP, blocks Odoo DB manager, login rate-limit, caching |
-| server/odoo-hardening.conf | odoo.conf hardening (list_db off, dbfilter, master password, proxy mode, workers, limits) |
+| cybersecurity/index.html | The Cybersecurity practice page |
+| CNAME, .nojekyll, 404.html | GitHub Pages settings: custom domain, publish as-is, not-found page |
 
 ## Deploy
-**Option A — static hosting (fastest, most secure):** upload this folder to the web root
-(Nginx, Cloudflare Pages, Netlify or S3+CloudFront). Include `server/nginx-security.conf`
-in the HTTPS server block.
+**Current setup: GitHub Pages.** Every commit to `main` is published automatically (see "Hosting" below).
+
+**Option A — other static hosting:** upload this folder to the web root (Nginx, Cloudflare Pages, Netlify or S3+CloudFront) and add HTTPS/HSTS and security headers at the server.
 
 **Option B — inside Odoo Website:** paste the `<main>` markup into a page with the website
 builder's HTML editor, add `site.css`/`site.js` as theme assets, copy the meta values into
