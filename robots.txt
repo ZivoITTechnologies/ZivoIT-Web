@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /web/
+Disallow: /my/
+
+Sitemap: https://www.zivoit.com/sitemap.xml
