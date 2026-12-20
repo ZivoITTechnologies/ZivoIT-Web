@@ -71,6 +71,15 @@ header a,header span{white-space:nowrap}
 @media (max-width:900px){.lyr[data-on="true"]{translate:0 0}}.lyr:hover .tchip{border-color:#04BECC!important}
 .tpulse{animation:tpul 4s cubic-bezier(.45,0,.55,1) infinite}@keyframes tpul{0%{top:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:calc(100% - 10px);opacity:0}}
 @media (max-width:900px){.lyr{width:100%!important;grid-template-columns:1fr!important;gap:14px!important;padding:18px!important}.tstack{padding-left:30px!important}.tspine{left:8px!important}.tdot{left:-32px!important}}
+/* Engagement model cards */
+.emc{transition:translate .45s cubic-bezier(.22,1,.36,1),box-shadow .45s,border-color .45s;animation:emIn linear both;animation-timeline:view();animation-range:entry calc(var(--d) * 8%) entry calc(70% + var(--d) * 8%)}
+@keyframes emIn{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+.emc:hover{translate:0 -8px;border-color:#04BECC!important;box-shadow:0 30px 60px rgba(3,83,154,.22)!important}
+.emc[data-feat="true"]:hover{box-shadow:0 36px 70px rgba(3,83,154,.38)!important}
+.emi{transition:transform .45s cubic-bezier(.22,1,.36,1)}.emc:hover .emi{transform:rotate(-6deg) scale(1.08)}
+.emb{transition:background .3s,color .3s,gap .3s}.emc:not([data-feat="true"]) .emb:hover{background:#03539A!important;color:#fff!important}.emb:hover{gap:12px}
+@media (max-width:1100px){.emgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:28px!important}}
+@media (max-width:640px){.emgrid{grid-template-columns:1fr!important}.emod h3{font-size:32px!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 
