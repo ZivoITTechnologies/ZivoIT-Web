@@ -555,3 +555,76 @@ void main(){
   cards.forEach(function (c, i) { c.addEventListener('click', function () { open(i, c); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
 })();
+
+/* Practice switch (ERP & Odoo <-> Cybersecurity): sliding active indicator, prefetch, guarded navigation.
+   The page change itself is animated by a cross-document view transition (see site.css). */
+(function () {
+  var nav = document.querySelector('.divbar nav');
+  if (!nav) return;
+  var links = Array.prototype.slice.call(nav.querySelectorAll('a.dvl'));
+  if (links.length !== 2) return;
+  var cur = links.filter(function (a) { return a.getAttribute('aria-current') === 'page'; })[0];
+  if (!cur) return;
+  var other = links[0] === cur ? links[1] : links[0];
+  var ACT_BG = cur.style.background, ACT_FG = cur.style.color, IN_FG = other.style.color;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var busy = false;
+
+  /* One indicator element paints the active pill, so it can slide between the two options. */
+  var ind = document.createElement('span');
+  ind.className = 'dvind';
+  ind.setAttribute('aria-hidden', 'true');
+  ind.style.background = ACT_BG;
+  nav.style.position = 'relative';
+  nav.insertBefore(ind, nav.firstChild);
+  links.forEach(function (a) { a.style.position = 'relative'; a.style.zIndex = '1'; });
+  cur.style.background = 'transparent';
+
+  function place(a) {
+    ind.style.width = a.offsetWidth + 'px';
+    ind.style.height = a.offsetHeight + 'px';
+    ind.style.transform = 'translate3d(' + a.offsetLeft + 'px,' + a.offsetTop + 'px,0)';
+  }
+  function setActive(a, b) { /* a = active, b = inactive */
+    a.style.color = ACT_FG; b.style.color = IN_FG;
+    a.setAttribute('aria-current', 'page'); b.setAttribute('aria-current', 'false');
+  }
+  function reset() { busy = false; nav.removeAttribute('aria-busy'); setActive(cur, other); place(cur); }
+
+  place(cur);
+  requestAnimationFrame(function () { requestAnimationFrame(function () { ind.classList.add('dvind-on'); }); });
+  window.addEventListener('resize', function () { place(busy ? other : cur); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { place(busy ? other : cur); });
+
+  /* Warm the other page so the switch never shows a blank screen. */
+  var warmed = false;
+  function warm() {
+    if (warmed) return; warmed = true;
+    var l = document.createElement('link'); l.rel = 'prefetch'; l.href = other.href; document.head.appendChild(l);
+  }
+  ['pointerenter', 'touchstart', 'focus'].forEach(function (ev) { other.addEventListener(ev, warm, { passive: true }); });
+
+  other.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (busy) return;                      /* ignore rapid repeat clicks */
+    busy = true; nav.setAttribute('aria-busy', 'true');
+    try { sessionStorage.setItem('zvSwitch', links[1] === other ? 'to-cyber' : 'to-erp'); } catch (_) {}
+    place(other); setActive(other, cur);
+    var go = function () { window.location.href = other.href; };
+    if (reduce.matches) go(); else setTimeout(go, 300);
+  });
+  cur.addEventListener('click', function (e) { if (busy) e.preventDefault(); });
+
+  /* Back/forward cache: restore the true state of this page. */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { reset(); try { sessionStorage.removeItem('zvSwitch'); } catch (_) {} } });
+
+  /* Only animate page changes that came from this switch; others stay instant as before. */
+  window.addEventListener('pageswap', function (e) {
+    if (!e.viewTransition) return;
+    var d = null; try { d = sessionStorage.getItem('zvSwitch'); } catch (_) {}
+    if (!d) e.viewTransition.skipTransition();
+  });
+  /* The switch flag only lives for one page change. */
+  try { sessionStorage.removeItem('zvSwitch'); } catch (_) {}
+})();

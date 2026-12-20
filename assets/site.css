@@ -69,3 +69,28 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #04
 .mnav a{text-decoration:none;padding:12px 4px;border-top:1px solid rgba(6,49,105,.08)}
 @media (min-width:761px){.mnav{display:none!important}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Practice switch: sliding indicator + cross-document transition (ERP & Odoo <-> Cybersecurity) */
+.dvind{position:absolute;left:0;top:0;border-radius:99px;pointer-events:none;will-change:transform;z-index:0}
+.dvind.dvind-on{transition:transform .42s cubic-bezier(.22,1,.36,1),width .42s cubic-bezier(.22,1,.36,1)}
+.divbar nav .dvl{transition:background .25s,color .38s cubic-bezier(.22,1,.36,1)}
+.divbar nav[aria-busy="true"] .dvl{pointer-events:none}
+@view-transition{navigation:auto}
+.divbar{view-transition-name:zv-divbar}
+header{view-transition-name:zv-header}
+::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-old(root){animation:.2s cubic-bezier(.4,0,1,1) both zv-out-l}
+::view-transition-new(root){animation:.38s cubic-bezier(.22,1,.36,1) .16s both zv-in-r}
+::view-transition-old(zv-divbar){display:none}
+::view-transition-new(zv-divbar){animation:none}
+::view-transition-old(zv-header){animation:.18s cubic-bezier(.4,0,1,1) both zv-fade-out}
+::view-transition-new(zv-header){animation:.3s cubic-bezier(.22,1,.36,1) .14s both zv-fade-in}
+@keyframes zv-fade-out{to{opacity:0}}
+@keyframes zv-fade-in{from{opacity:0}}
+html:not(:has(#capabilities))::view-transition-old(root){animation-name:zv-out-r}
+html:not(:has(#capabilities))::view-transition-new(root){animation-name:zv-in-l}
+@keyframes zv-out-l{to{opacity:0;transform:translate3d(-28px,0,0)}}
+@keyframes zv-out-r{to{opacity:0;transform:translate3d(28px,0,0)}}
+@keyframes zv-in-r{from{opacity:0;transform:translate3d(28px,0,0)}}
+@keyframes zv-in-l{from{opacity:0;transform:translate3d(-28px,0,0)}}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}.dvind.dvind-on,.divbar nav .dvl{transition:none}}
