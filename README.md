@@ -49,3 +49,10 @@ Page flow: Home → Odoo Partnership → Odoo Services → Implementation Proces
 
 ## Globe imagery (updated 20 Dec 2026)
 The client globe is drawn with WebGL2 using NASA Blue Marble imagery (public domain). The day map, water mask and cloud layer come from the three-globe package (MIT licence, © Vasco Asturiano). Files: assets/earth-4k.jpg (desktop), assets/earth-2k.jpg (phones), assets/earth-water.png, assets/clouds-2k.jpg. Browsers without WebGL2 fall back to the older canvas globe (assets/earth.jpg). The images load only when the globe scrolls into view.
+
+
+## Hosting: GitHub Pages (from 20 Dec 2026)
+- The site is published by GitHub Pages from the `main` branch, root folder. Every commit to `main` goes live within a few minutes.
+- `CNAME` sets the custom domain to www.zivoit.com; zivoit.com redirects to it. The domain is registered at Hostinger, and its DNS points to GitHub Pages.
+- `.nojekyll` publishes files exactly as they are. `404.html` is the "page not found" page.
+- GitHub Pages can't set custom HTTP headers, so security headers come from the `<meta http-equiv="Content-Security-Policy">` tag in each page. The old `server/` nginx configs were removed because Pages doesn't use them.
