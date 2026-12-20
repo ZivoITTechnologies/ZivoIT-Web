@@ -56,6 +56,13 @@ header a,header span{white-space:nowrap}
 .ctab{transition:background .3s,color .3s,translate .3s,box-shadow .3s}.ctab:hover{translate:6px 0;box-shadow:0 14px 30px rgba(6,49,105,.14)}.ctab .cta{opacity:.35;transition:opacity .3s,translate .3s}.ctab[aria-selected="true"] .cta,.ctab:hover .cta{opacity:1;translate:4px 0}.cpanel{transition:background .3s}.xlink{transition:border-color .3s,translate .3s,box-shadow .3s}.xlink:hover{border-color:#04BECC!important;translate:0 -4px;box-shadow:0 20px 40px rgba(6,49,105,.12)}
 @media (max-width:760px){.cgfx{display:none}.cpanel h4,.cpd{padding-right:0!important}}
 @keyframes orbspot{0%,9%,100%{background:rgba(6,49,105,.06);color:#063169;border-color:rgba(6,49,105,.18);box-shadow:0 0 0 0 rgba(4,190,204,0);scale:1}4.5%{background:#03539A;color:#fff;border-color:#04BECC;box-shadow:0 0 0 6px rgba(4,190,204,.2),0 12px 28px rgba(3,83,154,.35);scale:1.14}}
+/* Technology stack layers */
+.lyr{transition:translate .35s cubic-bezier(.22,1,.36,1),opacity .35s,box-shadow .35s;animation:lyrIn linear both;animation-timeline:view();animation-range:entry 0% entry calc(55% + var(--i) * 9%)}
+@keyframes lyrIn{from{opacity:0;transform:translateY(-36px)}to{opacity:1;transform:none}}
+.tstack:hover .lyr{opacity:.55}.tstack .lyr:hover{opacity:1;translate:0 -6px;box-shadow:0 14px 0 rgba(6,49,105,.12),0 30px 50px rgba(3,83,154,.22)!important}
+.tchip{transition:background .25s,border-color .25s}.lyr:hover .tchip{border-color:#04BECC!important}
+.tpulse{animation:tpul 4s cubic-bezier(.45,0,.55,1) infinite}@keyframes tpul{0%{top:0;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:calc(100% - 10px);opacity:0}}
+@media (max-width:900px){.lyr{width:100%!important;grid-template-columns:1fr!important;gap:14px!important;padding:18px!important}.tstack{padding-left:30px!important}.tspine{left:8px!important}.tdot{left:-32px!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 
