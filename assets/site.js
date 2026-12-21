@@ -14,12 +14,14 @@
       const vs = '#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
       const fs = `#version 300 es
 precision highp float;
-uniform sampler2D uE,uW,uC;uniform vec2 uRes;uniform vec3 uCir;uniform float uRot,uTilt,uCl;out vec4 o;
+uniform sampler2D uE,uW,uC,uT,uN;uniform vec2 uRes;uniform vec3 uCir;uniform float uRot,uTilt,uCl;out vec4 o;
 const float PI=3.14159265,TAU=6.2831853;
 void main(){
   vec2 f=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);vec2 q=(f-uCir.xy)/uCir.z;q.y=-q.y;
-  float r=length(q),px=1.25/uCir.z;vec3 atm=vec3(.42,.66,1.);
-  float halo=r>1.?exp(-(r-1.)*38.)*.5*(1.-smoothstep(1.,1.12,r)):.5;
+  float r=length(q),px=1.25/uCir.z;vec3 atm=vec3(.38,.62,1.);
+  vec3 L=normalize(vec3(-.42,.48,.77));
+  float side=clamp(dot(normalize(q+1e-5),normalize(L.xy))*.5+.5,0.,1.);
+  float halo=r>1.?exp(-(r-1.)*30.)*(.32+.38*side)*(1.-smoothstep(1.,1.14,r)):.6;
   vec4 H=vec4(atm*halo,halo);
   if(r>1.+px){o=H;return;}
   float z=sqrt(max(0.,1.-r*r));vec3 n=vec3(q,z);
@@ -29,15 +31,32 @@ void main(){
   vec2 dx1=dFdx(vec2(u1,v)),dy1=dFdy(vec2(u1,v)),dx2=dFdx(vec2(u2,v)),dy2=dFdy(vec2(u2,v));
   vec2 dx=vec2(abs(dx1.x)<abs(dx2.x)?dx1.x:dx2.x,dx1.y),dy=vec2(abs(dy1.x)<abs(dy2.x)?dy1.x:dy2.x,dy1.y);
   vec2 uv=vec2(u1-uRot/TAU,v);
-  vec3 day=textureGrad(uE,uv,dx,dy).rgb;day=pow(day,vec3(.88))*1.06;
+  vec3 day=textureGrad(uE,uv,dx,dy).rgb;day=pow(day,vec3(.9))*1.04;
   float w=textureGrad(uW,uv,dx,dy).r;
-  float cl=textureGrad(uC,uv+vec2(uCl,0.),dx,dy).r;cl=smoothstep(.12,.95,cl)*.8*(1.-smoothstep(.9,.985,abs(yw)));
-  vec3 L=normalize(vec3(-.42,.48,.77));float nd=dot(n,L);
-  float lit=.035+.98*smoothstep(-.18,.55,nd);
-  vec3 h=normalize(L+vec3(0.,0.,1.));float sp=pow(max(dot(n,h),0.),70.)*.75+pow(max(dot(n,h),0.),12.)*.08;
-  vec3 col=day*lit+vec3(1.,.96,.88)*sp*w*(1.-cl)*smoothstep(0.,.3,nd);
-  col=mix(col,vec3(.97,.98,1.)*(.05+.97*smoothstep(-.15,.5,nd)),cl);
-  float fr=pow(1.-z,3.);col=mix(col,atm*(.25+.85*lit),fr*.62);
+  /* terrain relief from the elevation map */
+  vec2 e=vec2(1./2048.,1./1024.)*1.5;
+  float hE=textureGrad(uT,uv+vec2(e.x,0.),dx,dy).r,hW=textureGrad(uT,uv-vec2(e.x,0.),dx,dy).r;
+  float hN=textureGrad(uT,uv-vec2(0.,e.y),dx,dy).r,hS=textureGrad(uT,uv+vec2(0.,e.y),dx,dy).r;
+  vec3 up=vec3(0.,ct,st),ea=normalize(cross(up,n)+1e-5),no=cross(n,ea);
+  vec3 nb=normalize(n-(1.-w)*4.*((hE-hW)*ea+(hN-hS)*no));
+  float nd=dot(n,L),ndb=dot(nb,L);
+  float lit=.02+.98*smoothstep(-.16,.6,mix(nd,ndb,.85));
+  /* clouds, with soft shadows on the surface below */
+  float cl=textureGrad(uC,uv+vec2(uCl,0.),dx,dy).r;cl=smoothstep(.12,.95,cl)*.82*(1.-smoothstep(.9,.985,abs(yw)));
+  float cs=textureGrad(uC,uv+vec2(uCl+.004,-.003),dx,dy).r;cs=smoothstep(.15,.95,cs)*(1.-smoothstep(.9,.985,abs(yw)));
+  vec3 col=day*lit*(1.-.32*cs*(1.-cl));
+  /* ocean: deeper tone and a small, sharp sun glint */
+  col=mix(col,col*vec3(.82,.92,1.05),w*.6);
+  vec3 h=normalize(L+vec3(0.,0.,1.));float hd=max(dot(n,h),0.);
+  float sp=pow(hd,180.)*.55+pow(hd,28.)*.045;
+  col+=vec3(1.,.95,.86)*sp*w*(1.-cl)*smoothstep(0.,.3,nd);
+  /* city lights on the night side */
+  vec3 ni=textureGrad(uN,uv,dx,dy).rgb;
+  col+=pow(ni,vec3(1.6))*vec3(1.,.8,.52)*1.5*(1.-smoothstep(-.28,.12,nd))*(1.-cl*.85)*(1.-w);
+  col=mix(col,vec3(.97,.98,1.)*(.04+.98*smoothstep(-.15,.5,nd)),cl);
+  /* atmosphere: scattering towards the rim, stronger on the sunlit side */
+  float fr=pow(1.-z,2.6);col=mix(col,atm*(.18+.9*lit),fr*(.35+.4*smoothstep(-.2,.6,nd)));
+  col=col*(1.+col*.06)/(1.+col*.2);col=pow(col,vec3(.96));
   float a=1.-smoothstep(1.-px,1.+px,r);
   o=vec4(col,1.)*a+H*(1.-a);
 }`;
@@ -50,9 +69,9 @@ void main(){
       const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       const loc = gl.getAttribLocation(this.pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      this.u = {}; ['uE', 'uW', 'uC', 'uRes', 'uCir', 'uRot', 'uTilt', 'uCl'].forEach((k) => { this.u[k] = gl.getUniformLocation(this.pr, k); });
+      this.u = {}; ['uE', 'uW', 'uC', 'uT', 'uN', 'uRes', 'uCir', 'uRot', 'uTilt', 'uCl'].forEach((k) => { this.u[k] = gl.getUniformLocation(this.pr, k); });
       const big = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096 && Math.min(screen.width, screen.height) > 700;
-      this.tex = [big ? urls.earth : (urls.earthSmall || urls.earth), urls.water, urls.clouds].map((src, i) => this.load(src, i, onReady));
+      this.tex = [big ? urls.earth : (urls.earthSmall || urls.earth), urls.water, urls.clouds, urls.topo, urls.night].map((src, i) => this.load(src, i, onReady));
     }
     load(src, unit, onReady) {
       const gl = this.gl, t = gl.createTexture(), img = new Image();
@@ -81,7 +100,7 @@ void main(){
       gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.useProgram(this.pr);
       this.tex.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
-      gl.uniform1i(this.u.uE, 0); gl.uniform1i(this.u.uW, 1); gl.uniform1i(this.u.uC, 2);
+      gl.uniform1i(this.u.uE, 0); gl.uniform1i(this.u.uW, 1); gl.uniform1i(this.u.uC, 2); gl.uniform1i(this.u.uT, 3); gl.uniform1i(this.u.uN, 4);
       gl.uniform2f(this.u.uRes, W, H); gl.uniform3f(this.u.uCir, cx, cy, R);
       gl.uniform1f(this.u.uRot, rot); gl.uniform1f(this.u.uTilt, tilt); gl.uniform1f(this.u.uCl, -t * 0.0025);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -157,7 +176,7 @@ void main(){
     if (!W) return;
     const navy = this.props.navy ?? '#063169', blue = this.props.blue ?? '#03539A', sky = this.props.sky ?? '#04BECC';
     c.clearRect(0, 0, W, H);
-    const cx = W / 2, cy = H / 2 + H * 0.03, R = Math.min(W * 0.34 * scale, W * 0.44), u = W / 700;
+    const cx = W / 2, cy = H / 2 + H * 0.03, R = Math.min(W * 0.365 * scale, W * 0.45), u = W / 700;
     const glowR = Math.min(R * 1.28, W / 2 - H * 0.03 - 2);
     const ct = Math.cos(tilt), st = Math.sin(tilt);
     let g;
@@ -220,9 +239,10 @@ void main(){
       c.strokeStyle = 'rgba(6,49,105,.6)'; c.lineWidth = 0.8 * u; c.strokeRect(fx, fy, fw, fh);
       if (labels) {
         c.font = '600 ' + Math.round(12 * u * (foc ? 1.2 : 1)) + 'px Inter, sans-serif';
-        if (foc) { const tw = c.measureText(k.name).width; c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.roundRect ? c.roundRect(fx + fw + 2 * u, fy - 2 * u, tw + 10 * u, fh + 4 * u, 6 * u) : c.rect(fx + fw + 2 * u, fy - 2 * u, tw + 10 * u, fh + 4 * u); c.fill(); }
-        c.lineJoin = 'round'; c.lineWidth = 4 * u; c.strokeStyle = '#fff'; c.strokeText(k.name, fx + fw + 6 * u, fy + fh * 0.72);
-        c.fillStyle = navy; c.fillText(k.name, fx + fw + 6 * u, fy + fh * 0.72);
+        const tw = c.measureText(k.name).width, flip = fx + fw + 10 * u + tw > W - 2 * u, tx = flip ? fx - 6 * u - tw : fx + fw + 6 * u;
+        if (foc) { const bx = tx - 4 * u; c.fillStyle = 'rgba(255,255,255,.95)'; c.beginPath(); c.roundRect ? c.roundRect(bx, fy - 2 * u, tw + 10 * u, fh + 4 * u, 6 * u) : c.rect(bx, fy - 2 * u, tw + 10 * u, fh + 4 * u); c.fill(); }
+        c.lineJoin = 'round'; c.lineWidth = 4 * u; c.strokeStyle = '#fff'; c.strokeText(k.name, tx, fy + fh * 0.72);
+        c.fillStyle = navy; c.fillText(k.name, tx, fy + fh * 0.72);
       }
     }
   }
@@ -361,7 +381,7 @@ void main(){
   }
   function loop(now) { frame(now); raf = (visible && !mq.matches) ? requestAnimationFrame(loop) : 0; }
   function start() { cancelAnimationFrame(raf); raf = 0; if (mq.matches || !visible) { frame(performance.now()); return; } raf = requestAnimationFrame(loop); }
-  var glUrls = { earth: 'assets/earth-4k.jpg', earthSmall: 'assets/earth-2k.jpg', water: 'assets/earth-water.png', clouds: 'assets/clouds-2k.jpg' };
+  var glUrls = { earth: 'assets/earth-4k.jpg', earthSmall: 'assets/earth-2k.jpg', water: 'assets/earth-water.png', clouds: 'assets/clouds-2k.jpg', topo: 'assets/earth-topo.jpg', night: 'assets/earth-night.jpg' };
   function initGL() {
     if (G.gl3 !== undefined || !globe) return;
     var glc = document.createElement('canvas');
