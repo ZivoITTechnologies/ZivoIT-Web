@@ -331,6 +331,13 @@ void main(){
     b.addEventListener('mouseenter', pick);
     b.addEventListener('focus', pick);
   });
+  /* Leaving the country buttons releases the globe at once (no 7s hold) */
+  if (chips.length) {
+    var grid = chips[0].parentNode;
+    var release = function () { until = 0; if (mq.matches) frame(performance.now()); };
+    grid.addEventListener('mouseleave', release);
+    grid.addEventListener('focusout', function (e) { if (!grid.contains(e.relatedTarget)) release(); });
+  }
   setChip('IN');
 
   function size() {
@@ -347,8 +354,9 @@ void main(){
       clientRot += moving ? d * 0.06 : d;
     } else if (moving) clientRot += dt * 0.16;
     var act = target !== null && (now < until || !moving), zt = act ? 1.18 : 1.04, tt = act ? tiltTarget : 0.3;
-    zoom += moving ? (zt - zoom) * 0.07 : zt - zoom;
-    tiltRaw += moving ? (tt - tiltRaw) * 0.07 : tt - tiltRaw;
+    var ek = act ? 0.07 : 0.22;
+    zoom += moving ? (zt - zoom) * ek : zt - zoom;
+    tiltRaw += moving ? (tt - tiltRaw) * ek : tt - tiltRaw;
     if (globe) G.drawGlobe(globe, clientRot, Math.round(tiltRaw * 40) / 40, t, true, zoom);
   }
   function loop(now) { frame(now); raf = (visible && !mq.matches) ? requestAnimationFrame(loop) : 0; }
