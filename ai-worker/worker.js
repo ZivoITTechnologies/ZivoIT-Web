@@ -129,13 +129,13 @@ async function emailLead(lead, transcript, env, page) {
   return { sent: r.ok, reason: r.ok ? '' : 'resend ' + r.status };
 }
 
-async function callClaude(env, messages) {
+async function callClaude(env, messages, page) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
       model: env.MODEL || 'claude-haiku-5-5', max_tokens: 600,
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }].concat(env.CALENDLY_URL ? [{ type: 'text', text: 'BOOKING: visitors can self-book a free 30-minute discovery call at ' + env.CALENDLY_URL + ' . When they want a call, tell them to pick a slot with the "Choose a slot" button shown below your message (the website shows it automatically), and if they mention a preferred day/time acknowledge it and include it as call_request in save_lead.' }] : []),
+      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }].concat(/cybersecurity/.test(page || '') ? [{ type: 'text', text: 'CONTEXT: the visitor is on the CYBERSECURITY page. Act as ZIVO, the AI security advisor of the ZIVO IT cybersecurity practice. Focus on security; ask security discovery questions one at a time instead of Odoo ones: what help they need (VAPT, compliance such as ISO 27001/SOC 2/GDPR/DPDP, managed security, cloud security, incident response, awareness), industry, number of employees, what to protect (cloud, servers, web/mobile apps, ERP, endpoints, email), compliance status, in-house security team, urgency, biggest worry. If there is an active incident, tell them to WhatsApp +91 98665 71616 immediately. Offer a free security consultation.' }] : [{ type: 'text', text: 'CONTEXT: main site. If the visitor is interested in IT services (cloud & DevOps, web/mobile apps, portals, data & BI, automation, Jira/Atlassian, dedicated teams), ask IT discovery questions instead: services needed, industry, company size, current hosting/cloud, stage (new build, improve, migrate, support), tools to integrate, start timeline, biggest challenge. For cybersecurity interest, ask security questions and mention www.zivoit.com/cybersecurity/.' }]).concat(env.CALENDLY_URL ? [{ type: 'text', text: 'BOOKING: visitors can self-book a free 30-minute discovery call at ' + env.CALENDLY_URL + ' . When they want a call, tell them to pick a slot with the "Choose a slot" button shown below your message (the website shows it automatically), and if they mention a preferred day/time acknowledge it and include it as call_request in save_lead.' }] : []),
       tools: TOOLS, messages
     })
   });
@@ -165,7 +165,7 @@ export default {
     let leadSaved = false, text = '';
     try {
       for (let step = 0; step < 3; step++) {
-        const res = await callClaude(env, messages);
+        const res = await callClaude(env, messages, body.page);
         text = res.content.filter((c) => c.type === 'text').map((c) => c.text).join('\n').trim();
         const uses = res.content.filter((c) => c.type === 'tool_use');
         if (res.stop_reason !== 'tool_use' || !uses.length) break;
