@@ -121,3 +121,53 @@ html:not(:has(#capabilities))::view-transition-new(root){animation-name:zv-in-l}
 @keyframes zv-in-r{from{opacity:0;transform:translate3d(28px,0,0)}}
 @keyframes zv-in-l{from{opacity:0;transform:translate3d(-28px,0,0)}}
 @media (prefers-reduced-motion:reduce){@view-transition{navigation:none}.dvind.dvind-on,.divbar nav .dvl{transition:none}}
+/* ZIVO AI sales assistant */
+.zai{position:fixed;right:22px;bottom:22px;z-index:90;font-family:Inter,system-ui,sans-serif;color:#063169}
+.zai-fab{display:flex;align-items:center;gap:10px;border:0;cursor:pointer;padding:6px 18px 6px 6px;border-radius:999px;background:#063169;color:#fff;font:600 14.5px Inter,sans-serif;box-shadow:0 14px 34px rgba(6,49,105,.32);transition:transform .25s,box-shadow .25s}
+.zai-fab:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(6,49,105,.4)}
+.zai-fab:focus-visible,.zai button:focus-visible,.zai input:focus-visible{outline:3px solid #04BECC;outline-offset:2px}
+.zai-orb{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#04BECC,#03539A);position:relative}
+.zai-orb::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #04BECC;animation:zaiPing 2.4s ease-out infinite}
+@keyframes zaiPing{from{transform:scale(.9);opacity:.8}to{transform:scale(1.35);opacity:0}}
+.zai-nudge .zai-fab{animation:zaiBob 1s ease-in-out 3}
+@keyframes zaiBob{50%{transform:translateY(-6px)}}
+.zai-open .zai-fab{display:none}
+.zai-panel{position:absolute;right:0;bottom:0;width:390px;height:min(600px,calc(100vh - 44px));background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(6,49,105,.28);border:1px solid rgba(6,49,105,.1);display:flex;flex-direction:column;overflow:hidden;animation:zaiIn .28s cubic-bezier(.2,.8,.2,1)}
+.zai-panel[hidden]{display:none}
+@keyframes zaiIn{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.zai-hd{display:flex;align-items:center;gap:11px;padding:14px 12px 14px 16px;background:linear-gradient(135deg,#063169,#03539A);color:#fff}
+.zai-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#04BECC,#03539A);box-shadow:0 0 0 2px rgba(255,255,255,.25);position:relative;flex:0 0 auto}
+.zai-av i{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#22C55E;border:2px solid #063169}
+.zai-tt{display:flex;flex-direction:column;flex:1;min-width:0}.zai-tt b{font-size:15.5px}.zai-tt small{font-size:12px;color:#bcd8ee}
+.zai-ib{width:36px;height:36px;border-radius:10px;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}
+.zai-hd .zai-ib:hover{background:rgba(255,255,255,.14)}
+.zai-spk .w{opacity:.35}.zai-spk[aria-pressed="true"]{background:rgba(4,190,204,.3)}.zai-spk[aria-pressed="true"] .w{opacity:1}
+.zai-list{flex:1;overflow-y:auto;padding:16px 14px 6px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(#F7FAFD,#fff 120px);overscroll-behavior:contain}
+.zai-m{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.5;word-wrap:break-word;animation:zaiMsg .25s ease both}
+@keyframes zaiMsg{from{opacity:0;transform:translateY(6px)}}
+.zai-a{align-self:flex-start;background:#fff;border:1px solid rgba(6,49,105,.1);border-bottom-left-radius:5px;box-shadow:0 4px 14px rgba(6,49,105,.05)}
+.zai-u{align-self:flex-end;background:linear-gradient(135deg,#04BECC,#03539A);color:#fff;border-bottom-right-radius:5px}
+.zai-a a{color:#03539A;font-weight:600}
+.zai-typing{display:flex;gap:5px;padding:13px 14px}.zai-typing i{width:7px;height:7px;border-radius:50%;background:#03539A;animation:zaiDot 1.2s ease-in-out infinite}.zai-typing i:nth-child(2){animation-delay:.15s}.zai-typing i:nth-child(3){animation-delay:.3s}
+@keyframes zaiDot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.zai-chips{display:flex;flex-wrap:wrap;gap:6px;padding:4px 14px 8px}
+.zai-chip{border:1px solid rgba(3,83,154,.25);background:#fff;color:#03539A;border-radius:999px;padding:7px 11px;font:600 12.5px Inter,sans-serif;cursor:pointer;transition:background .2s}
+.zai-chip:hover{background:rgba(4,190,204,.1);border-color:#04BECC}
+.zai-in{display:flex;align-items:center;gap:6px;padding:10px 10px 6px 14px;border-top:1px solid rgba(6,49,105,.08)}
+.zai-in input{flex:1;min-width:0;border:1px solid rgba(6,49,105,.18);border-radius:12px;padding:11px 12px;font:15px Inter,sans-serif;color:#063169;background:#F7FAFD}
+.zai-in input:focus{outline:none;border-color:#04BECC;background:#fff}
+.zai-mic{color:#03539A;border:1px solid rgba(6,49,105,.16);width:42px;height:42px}
+.zai-mic.on{background:#ef4444;color:#fff;border-color:#ef4444;animation:zaiRec 1.2s ease-in-out infinite}
+@keyframes zaiRec{50%{box-shadow:0 0 0 6px rgba(239,68,68,.2)}}
+.zai-go{width:42px;height:42px;border-radius:12px;border:0;background:linear-gradient(135deg,#04BECC,#03539A);color:#fff;display:grid;place-items:center;cursor:pointer}
+.zai-ft{margin:0;padding:2px 14px 10px;font-size:11px;color:rgba(6,49,105,.55)}.zai-ft a{color:#03539A}
+.zai-form{align-self:stretch;display:flex;flex-direction:column;gap:7px;padding:12px;border-radius:14px;background:#fff;border:1px solid rgba(4,190,204,.5);box-shadow:0 6px 18px rgba(6,49,105,.06);font-size:13.5px}
+.zai-form input{border:1px solid rgba(6,49,105,.18);border-radius:10px;padding:9px 11px;font:14px Inter,sans-serif;color:#063169}
+.zai-fb{display:flex;gap:8px}.zai-fb button,.zai-fb a{flex:1;text-align:center;border-radius:10px;padding:10px;font:600 13.5px Inter,sans-serif;text-decoration:none;cursor:pointer;border:0}
+.zai-fb button{background:#063169;color:#fff}.zai-fb a{background:#25D366;color:#fff}
+.zai-ok{margin:0;color:#0592B5;font-weight:600}
+.zai-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:560px){.zai{right:14px;bottom:14px}.zai-fl{display:none}.zai-fab{padding:6px}
+.zai-open{inset:0;right:0;bottom:0}.zai-panel{position:fixed;inset:0;width:auto;height:100%;height:100dvh;border-radius:0}
+html.zai-lock,html.zai-lock body{overflow:hidden}}
+@media (prefers-reduced-motion:reduce){.zai-orb::after,.zai-nudge .zai-fab,.zai-panel,.zai-m,.zai-typing i,.zai-mic.on{animation:none}}

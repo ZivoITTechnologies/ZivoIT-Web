@@ -1,0 +1,9 @@
+name = "zivo-ai"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://www.zivoit.com,https://zivoit.com"
+LEAD_TO = "info@zivoit.com"
+MODEL = "claude-haiku-5-5"
+# Secrets (not in this file): wrangler secret put ANTHROPIC_API_KEY ; wrangler secret put RESEND_API_KEY
