@@ -511,7 +511,7 @@ void main(){
       x.style.color = on ? '#063169' : '#fff';
       x.style.borderColor = on ? '#fff' : 'rgba(255,255,255,.35)';
     });
-    m.href = 'mailto:info@zivoit.com?subject=' + encodeURIComponent(b.textContent.trim() + ' \u2013 free consultation request');
+    m.href = 'mailto:info@zivoit.com?subject=' + encodeURIComponent('[ZIVO Website] ' + b.textContent.trim() + ' \u2013 free consultation request');
   }
   bs.forEach(function (b) { b.addEventListener('click', function () { pick(b); }); });
 })();
@@ -576,7 +576,7 @@ void main(){
     e.w.forEach(function (t) { var li = el('li', 'display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:#063169'); var dot = el('span', 'flex:none;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#04BECC,#03539A);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px', '\u2713'); dot.setAttribute('aria-hidden', 'true'); li.appendChild(dot); li.appendChild(document.createTextNode(t)); ul.appendChild(li); });
     dlg.appendChild(ul);
     var a = el('a', 'margin-top:10px;align-self:flex-start;text-decoration:none;display:inline-flex;align-items:center;gap:10px;background:#03539A;color:#fff;padding:14px 22px;border-radius:12px;font-weight:700', 'Discuss ' + e.n + ' with us \u2192');
-    a.href = 'mailto:info@zivoit.com?subject=' + encodeURIComponent(e.n + ' enquiry');
+    a.href = 'mailto:info@zivoit.com?subject=' + encodeURIComponent('[ZIVO Website] ' + e.n + ' enquiry');
     dlg.appendChild(a);
     deck.appendChild(dlg); dlg.focus();
   }

@@ -122,7 +122,7 @@ async function emailLead(lead, transcript, env, page) {
       from: env.LEAD_FROM || 'ZIVO <ai@zivoit.com>',
       to: [env.LEAD_TO || 'info@zivoit.com'],
       reply_to: lead.email || undefined,
-      subject: `New website lead: ${lead.name}${lead.company ? ' · ' + lead.company : ''}${lead.call_request ? ' (call requested)' : ''}`,
+      subject: `[ZIVO Website] New lead: ${lead.name}${lead.company ? ' · ' + lead.company : ''}${lead.call_request ? ' (call requested)' : ''}`,
       html: `<h2 style="color:#063169">New lead from ZIVO (website AI)</h2><table>${rows}</table><p style="color:#5a6b85">Page: ${esc(page)}</p><h3>Conversation</h3>${convo}`
     })
   });

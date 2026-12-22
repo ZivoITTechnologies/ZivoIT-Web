@@ -294,7 +294,7 @@
     f.addEventListener('input', function () { var d = new FormData(f); state.form = { n: d.get('n') || '', c: d.get('c') || '', r: d.get('r') || '' }; save(); upd(); }); upd();
     f.addEventListener('submit', function (e) {
       e.preventDefault(); var d = new FormData(f);
-      location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent((CY ? 'Security consultation request' : 'Discovery call request') + ' from zivoit.com') + '&body=' + encodeURIComponent(text());
+      location.href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent('[ZIVO Website] ' + (CY ? 'Security consultation request' : 'Discovery call request')) + '&body=' + encodeURIComponent(text());
       m.done = String(d.get('n') || '').split(' ')[0]; state.lead = true; save(); render();
     });
     wa.addEventListener('click', function () { var d = new FormData(f); if (d.get('n')) { m.done = String(d.get('n')).split(' ')[0]; state.lead = true; save(); setTimeout(render, 300); } });
