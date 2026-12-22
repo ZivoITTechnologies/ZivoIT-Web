@@ -176,3 +176,8 @@ html.zai-lock,html.zai-lock body{overflow:hidden}}
 .zai-opt.on{background:#03539A;color:#fff;border-color:#03539A}
 .zai-done{background:#063169;color:#fff;border-color:#063169}.zai-done:hover{background:#03539A}
 .zai-skip{border-style:dashed;color:rgba(6,49,105,.6)}
+.zai-book{align-self:stretch;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#063169,#03539A);color:#fff;box-shadow:0 10px 24px rgba(6,49,105,.18)}
+.zai-bi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#bdf3f7;flex:0 0 auto}
+.zai-bt{display:flex;flex-direction:column;flex:1;min-width:150px}.zai-bt b{font-size:14px}.zai-bt small{font-size:12px;color:#bcd8ee}
+.zai-bk{flex:1 1 100%;text-align:center;background:#fff;color:#063169;border-radius:10px;padding:10px;font:700 14px Inter,sans-serif;text-decoration:none}
+.zai-bk:hover{background:#e6f8fa}

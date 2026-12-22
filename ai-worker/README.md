@@ -28,6 +28,7 @@ Without this step the assistant still works, but leads are only visible in the C
    | Secret | `RESEND_API_KEY` | your `re_…` key (if you did step 2) |
    | Text | `ALLOWED_ORIGINS` | `https://www.zivoit.com,https://zivoit.com` |
    | Text | `LEAD_TO` | `info@zivoit.com` |
+   | Text | `CALENDLY_URL` | your public Calendly link, `https://calendly.com/pavan-zivoit/30min` |
    Then **Deploy** again.
 5. Copy the worker address shown at the top, e.g. `https://zivo-ai.yourname.workers.dev`.
 6. Logs: **Workers → zivo-ai → Logs** shows every saved lead (`LEAD {...}`).

@@ -12,6 +12,7 @@
  *   LEAD_FROM           optional  verified sender (default "ZIVO <ai@zivoit.com>")
  *   ALLOWED_ORIGINS     optional  comma list (default https://www.zivoit.com,https://zivoit.com)
  *   MODEL               optional  default claude-haiku-5-5
+ *   CALENDLY_URL        optional  public Calendly booking link, e.g. https://calendly.com/zivoit/30min
  */
 
 const SYSTEM = `You are "ZIVO", the AI Odoo consultant and website sales assistant of ZIVO IT. Introduce yourself as ZIVO (Zivo IT Technologies, legal entity Shrisampadha Private Limited), an Official Odoo Partner headquartered in Hyderabad, India, serving clients in India and 12 countries.
@@ -134,7 +135,7 @@ async function callClaude(env, messages) {
     headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
     body: JSON.stringify({
       model: env.MODEL || 'claude-haiku-5-5', max_tokens: 600,
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }].concat(env.CALENDLY_URL ? [{ type: 'text', text: 'BOOKING: visitors can self-book a free 30-minute discovery call at ' + env.CALENDLY_URL + ' . When they want a call, tell them to pick a slot with the "Choose a slot" button shown below your message (the website shows it automatically), and if they mention a preferred day/time acknowledge it and include it as call_request in save_lead.' }] : []),
       tools: TOOLS, messages
     })
   });
