@@ -9,7 +9,21 @@
   var WA = '919866571616', MAIL = 'info@zivoit.com';
   var KEY = 'zvai.v1';
 
-  var CHIPS = ['What does an Odoo implementation cost?', 'Migrate from Tally / SAP to Odoo', 'Which engagement model suits us?', 'Book a free discovery call'];
+  var START = 'Get a tailored Odoo plan (2 min)';
+  var CHIPS = [START, 'What does an Odoo implementation cost?', 'Migrate from Tally / SAP to Odoo', 'Book a free discovery call'];
+
+  /* Discovery interview: one question at a time, answered by tapping */
+  var QS = [
+    { k: 'industry', q: 'What is your business or industry?', o: ['Manufacturing', 'Pharma / Medical devices', 'Distribution / Trading', 'Retail / E-commerce', 'EPC / Construction', 'Services / IT', 'Logistics', 'Other'] },
+    { k: 'size', q: 'How many people will use the ERP?', o: ['1 to 10', '11 to 50', '51 to 200', 'More than 200'] },
+    { k: 'current', q: 'Which system do you use today?', o: ['Tally', 'Excel / spreadsheets', 'Zoho', 'SAP', 'NetSuite / Dynamics', 'An older Odoo version', 'Custom software', 'Nothing yet'] },
+    { k: 'areas', q: 'Which areas should Odoo cover? (pick all that apply)', multi: true, o: ['Accounting & GST', 'Sales & CRM', 'Purchase', 'Inventory & Warehouse', 'Manufacturing', 'HR & Payroll', 'Projects', 'E-commerce / Website', 'POS', 'Field service'] },
+    { k: 'apps', q: 'Any third-party apps Odoo must connect with? (pick all that apply)', multi: true, o: ['Shopify / WooCommerce / Amazon', 'Payment gateway', 'Courier / 3PL', 'Tally / QuickBooks / Xero', 'HRMS (Keka, Deel…)', 'WhatsApp / SMS / email', 'Banks', 'None'] },
+    { k: 'entities', q: 'How many companies, branches or countries?', o: ['One company, one location', 'Multiple branches / warehouses', 'Multiple companies', 'Multiple countries'] },
+    { k: 'hosting', q: 'Where would you like Odoo hosted?', o: ['Odoo Online (cloud)', 'Odoo.sh', 'Our own server / private cloud', 'Not sure, advise me'] },
+    { k: 'timeline', q: 'When would you like to go live?', o: ['Within 3 months', '3 to 6 months', '6+ months', 'Just exploring'] },
+    { k: 'challenge', q: 'Last one: what is your biggest challenge today?', o: ['No real-time visibility', 'Manual work & errors', 'Inventory mismatches', 'Slow month-end closing', 'Disconnected systems', 'Scaling to new branches'] }
+  ];
 
   /* Built-in guide used when the AI endpoint is not available */
   var GUIDE = [
@@ -28,6 +42,7 @@
   ];
 
   var state = load() || { msgs: [], lead: false };
+  if (!state.quiz) state.quiz = null;
   var root, list, input, micBtn, spkBtn, sendBtn, speaking = false, busy = false, rec = null, listening = false;
   var canSpeak = 'speechSynthesis' in window;
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -95,7 +110,7 @@
   }
 
   function greet() {
-    state.msgs.push({ role: 'assistant', content: 'Hi! I\'m **ZIVO**, the AI Odoo consultant of ZIVO IT, an Official Odoo Partner. I can answer questions about Odoo implementation, migration, integrations and pricing, suggest the right engagement model, or book you a free discovery call. What are you looking for?' });
+    state.msgs.push({ role: 'assistant', content: 'Hi! I\'m **ZIVO**, the AI Odoo consultant of ZIVO IT, an Official Odoo Partner. I can answer questions about Odoo implementation, migration, integrations and pricing, suggest the right engagement model, or book you a free discovery call.\nTap **Get a tailored Odoo plan** and answer a few quick questions, or just ask me anything.' });
     save(); render();
   }
 
@@ -109,8 +124,69 @@
     if (busy) list.appendChild(el('div', 'zai-m zai-a zai-typing', '<i></i><i></i><i></i>'));
     var chips = root.querySelector('.zai-chips'); chips.innerHTML = '';
     var userCount = state.msgs.filter(function (m) { return m.role === 'user'; }).length;
-    if (userCount < 2 && !busy) CHIPS.forEach(function (c) { var b = el('button', 'zai-chip', esc(c)); b.type = 'button'; b.addEventListener('click', function () { ask(c); }); chips.appendChild(b); });
+    if (state.quiz && !busy) quizChips(chips);
+    else if (userCount < 2 && !busy) CHIPS.forEach(function (c, i) { var b = el('button', 'zai-chip' + (i === 0 ? ' zai-hot' : ''), esc(c)); b.type = 'button'; b.addEventListener('click', function () { ask(c); }); chips.appendChild(b); });
+    else if (!busy && !state.quizDone) { var b = el('button', 'zai-chip zai-hot', esc(START)); b.type = 'button'; b.addEventListener('click', function () { ask(START); }); chips.appendChild(b); }
     list.scrollTop = list.scrollHeight;
+  }
+
+  function startQuiz() {
+    state.quiz = { i: 0, a: {}, sel: [] };
+    state.msgs.push({ role: 'assistant', content: 'Great, a few quick questions so I can suggest the right Odoo setup for you. Tap an answer, or type your own.' });
+    askQ();
+  }
+  function askQ() {
+    var Q = QS[state.quiz.i];
+    state.msgs.push({ role: 'assistant', content: '**' + (state.quiz.i + 1) + '/' + QS.length + '** · ' + Q.q });
+    save(); render();
+  }
+  function quizChips(box) {
+    var Q = QS[state.quiz.i];
+    Q.o.forEach(function (o) {
+      var on = state.quiz.sel.indexOf(o) > -1;
+      var b = el('button', 'zai-chip zai-opt' + (on ? ' on' : ''), esc(o)); b.type = 'button'; b.setAttribute('aria-pressed', on);
+      b.addEventListener('click', function () {
+        if (!Q.multi || o === 'None') { answer([o]); return; }
+        var i = state.quiz.sel.indexOf(o); if (i > -1) state.quiz.sel.splice(i, 1); else state.quiz.sel.push(o); save(); render();
+      });
+      box.appendChild(b);
+    });
+    if (Q.multi) { var d = el('button', 'zai-chip zai-done', state.quiz.sel.length ? 'Continue (' + state.quiz.sel.length + ') →' : 'Continue →'); d.type = 'button'; d.addEventListener('click', function () { answer(state.quiz.sel.length ? state.quiz.sel.slice() : ['Not sure']); }); box.appendChild(d); }
+    var sk = el('button', 'zai-chip zai-skip', 'Skip'); sk.type = 'button'; sk.addEventListener('click', function () { answer(['Skipped']); }); box.appendChild(sk);
+    var st = el('button', 'zai-chip zai-skip', 'Stop questions'); st.type = 'button'; st.addEventListener('click', function () { state.quiz = null; state.msgs.push({ role: 'assistant', content: 'No problem. Ask me anything about Odoo, or share your details for a call.' }); save(); render(); }); box.appendChild(st);
+  }
+  function answer(vals) {
+    var Q = QS[state.quiz.i], v = vals.join(', ');
+    state.quiz.a[Q.k] = v; state.quiz.sel = [];
+    state.msgs.push({ role: 'user', content: v });
+    state.quiz.i++;
+    if (state.quiz.i < QS.length) { save(); render(); setTimeout(askQ, 350); return; }
+    finishQuiz();
+  }
+  function summaryText(a) {
+    return 'My requirements: industry ' + (a.industry || '-') + '; ERP users ' + (a.size || '-') + '; current system ' + (a.current || '-') + '; modules ' + (a.areas || '-') + '; integrations ' + (a.apps || '-') + '; entities ' + (a.entities || '-') + '; hosting ' + (a.hosting || '-') + '; go-live ' + (a.timeline || '-') + '; main challenge ' + (a.challenge || '-') + '.';
+  }
+  function recommend(a) {
+    var big = /51|200/.test(a.size || '') || /countries|companies/i.test(a.entities || '');
+    var explore = /exploring/i.test(a.timeline || '');
+    var lines = [];
+    lines.push('Here is my suggestion for your **' + (a.industry && a.industry !== 'Skipped' ? a.industry : '') + '** business:');
+    if (explore) lines.push('• **Start with our Discover phase:** workshops and a GAP analysis that give you a clear scope, roadmap and fixed quote, with no commitment to build.');
+    else if (big) lines.push('• **Fixed-scope implementation in phases**, with a dedicated project manager. Larger teams and multi-entity setups go live more smoothly when core finance and operations go first.');
+    else lines.push('• **Fixed-scope implementation** (our most chosen model): agreed scope, milestones and price from GAP analysis to go-live.');
+    if (a.current && !/Nothing|Skipped/.test(a.current)) lines.push('• **Data migration from ' + a.current + '**: masters, open transactions and balances, reconciled before cut-over.' + (/older Odoo/i.test(a.current) ? ' We upgrade you to Odoo 19.' : ''));
+    if (a.apps && !/None|Skipped|Not sure/.test(a.apps)) lines.push('• **Integrations:** ' + a.apps + '. Several of these connectors are ready-made ZIVO IT apps, which shortens delivery.');
+    if (/countries|companies/i.test(a.entities || '')) lines.push('• **Multi-company setup** with inter-company transactions and consolidated reporting.');
+    lines.push('• After go-live: **hypercare, then an AMC** so your system keeps improving.');
+    lines.push('A certified consultant can turn this into a roadmap and quote on a free 30-minute call. Share your details below and I will send them your answers.');
+    return lines.join('\n');
+  }
+  function finishQuiz() {
+    var a = state.quiz.a; state.quiz = null; state.quizDone = true; state.summary = summaryText(a);
+    save(); render();
+    if (ENDPOINT) { sendAI(state.summary + ' Please recommend the best approach and next step.', true); return; }
+    busy = true; render();
+    setTimeout(function () { busy = false; var t = recommend(a); state.msgs.push({ role: 'assistant', content: t }); if (!state.lead) state.msgs.push({ role: 'form' }); save(); render(); say(t); }, 700);
   }
 
   function leadForm(m) {
@@ -118,7 +194,7 @@
     if (m.done) { f.innerHTML = '<p class="zai-ok">✓ Thanks, ' + esc(m.done) + '. We have your details and a consultant will reach out within one business day.</p>'; return f; }
     f.innerHTML = '<b>Share your details</b><input name="n" required maxlength="80" placeholder="Your name" aria-label="Your name"><input name="c" maxlength="120" placeholder="Email or WhatsApp number" required aria-label="Email or WhatsApp number"><input name="r" maxlength="300" placeholder="What do you need? (optional)" aria-label="Requirement"><div class="zai-fb"><button type="submit">Send by email</button><a class="zai-wa" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>';
     var wa = f.querySelector('.zai-wa');
-    function text() { var d = new FormData(f); return 'Hi ZIVO IT, I would like a discovery call.\nName: ' + (d.get('n') || '') + '\nContact: ' + (d.get('c') || '') + '\nNeed: ' + (d.get('r') || ''); }
+    function text() { var d = new FormData(f); return 'Hi ZIVO IT, I would like a discovery call.\nName: ' + (d.get('n') || '') + '\nContact: ' + (d.get('c') || '') + '\nNeed: ' + (d.get('r') || '') + (state.summary ? '\n\n' + state.summary : ''); }
     function upd() { wa.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text()); }
     f.addEventListener('input', upd); upd();
     f.addEventListener('submit', function (e) {
@@ -137,8 +213,17 @@
 
   function ask(q) {
     q = String(q || '').trim(); if (!q || busy) return;
-    input.value = ''; state.msgs.push({ role: 'user', content: q.slice(0, 600) }); busy = true; save(); render();
+    input.value = '';
+    if (state.quiz) { answer([q.slice(0, 200)]); return; }
+    if (q === START || /tailor|recommend|suggest.*(plan|setup)|which modules|where (do|should) (i|we) start/i.test(q)) { state.msgs.push({ role: 'user', content: q }); startQuiz(); return; }
+    sendAI(q, false);
+  }
+
+  function sendAI(q, hidden) {
+    if (!hidden) state.msgs.push({ role: 'user', content: q.slice(0, 600) }); busy = true; save(); render();
     var convo = state.msgs.filter(function (m) { return m.role === 'user' || m.role === 'assistant'; }).map(function (m) { return { role: m.role, content: m.content }; });
+    if (hidden) convo.push({ role: 'user', content: q });
+    var merged = []; convo.forEach(function (m) { var l = merged[merged.length - 1]; if (l && l.role === m.role) l.content += '\n' + m.content; else merged.push({ role: m.role, content: m.content }); }); convo = merged;
     var done = function (text, form) {
       busy = false; state.msgs.push({ role: 'assistant', content: text });
       if (form && !state.lead && !state.msgs.some(function (m) { return m.role === 'form' && !m.done; })) state.msgs.push({ role: 'form' });
@@ -148,7 +233,7 @@
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 25000);
     fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: convo, page: location.pathname }), signal: ctl.signal })
       .then(function (r) { return r.json().catch(function () { return {}; }); })
-      .then(function (d) { clearTimeout(t); if (d && d.lead_saved) state.lead = true; if (d && d.reply) done(d.reply, false); else { var o = offline(q); done(o.text, o.form); } })
+      .then(function (d) { clearTimeout(t); if (d && d.lead_saved) state.lead = true; if (d && d.reply) done(d.reply, hidden && !state.lead); else { var o = offline(q); done(o.text, o.form); } })
       .catch(function () { clearTimeout(t); var o = offline(q); done(o.text, o.form); });
   }
 

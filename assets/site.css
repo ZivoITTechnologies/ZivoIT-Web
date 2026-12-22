@@ -171,3 +171,8 @@ html:not(:has(#capabilities))::view-transition-new(root){animation-name:zv-in-l}
 .zai-open{inset:0;right:0;bottom:0}.zai-panel{position:fixed;inset:0;width:auto;height:100%;height:100dvh;border-radius:0}
 html.zai-lock,html.zai-lock body{overflow:hidden}}
 @media (prefers-reduced-motion:reduce){.zai-orb::after,.zai-nudge .zai-fab,.zai-panel,.zai-m,.zai-typing i,.zai-mic.on{animation:none}}
+.zai-hot{background:linear-gradient(135deg,#04BECC,#03539A);color:#fff;border-color:transparent}.zai-hot:hover{background:linear-gradient(135deg,#03539A,#063169)}
+.zai-chips{max-height:42%;overflow-y:auto}
+.zai-opt.on{background:#03539A;color:#fff;border-color:#03539A}
+.zai-done{background:#063169;color:#fff;border-color:#063169}.zai-done:hover{background:#03539A}
+.zai-skip{border-style:dashed;color:rgba(6,49,105,.6)}
