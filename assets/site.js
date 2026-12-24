@@ -342,7 +342,7 @@ void main(){
     var fc = b.querySelector('canvas');
     if (fc) G.flag(fc.getContext('2d'), k.id, 0, 0, 56, 38);
     var pick = function () {
-      target = -k.lon * D; tiltTarget = Math.max(-0.6, Math.min(0.95, k.lat * D * 0.85)); until = performance.now() + 7000;
+      target = -k.lon * D; tiltTarget = Math.max(-0.6, Math.min(0.95, k.lat * D * 0.85)); until = performance.now() + (matchMedia('(hover: none)').matches ? 4000 : 7000);
       if (G.state.focus === k.id) return;
       G.state.focus = k.id; setChip(k.id);
       if (mq.matches) frame(performance.now());
@@ -355,8 +355,10 @@ void main(){
   if (chips.length) {
     var grid = chips[0].parentNode;
     var release = function () { until = 0; if (mq.matches) frame(performance.now()); };
-    grid.addEventListener('mouseleave', release);
+    grid.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') release(); });
     grid.addEventListener('focusout', function (e) { if (!grid.contains(e.relatedTarget)) release(); });
+    /* Phones and tablets have no cursor: a tap anywhere outside the country buttons zooms back out at once */
+    document.addEventListener('pointerdown', function (e) { if (until && !grid.contains(e.target)) release(); }, { passive: true });
   }
   setChip('IN');
 
