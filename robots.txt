@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /web/
 Disallow: /my/
+Disallow: /ai-worker/
 
 Sitemap: https://www.zivoit.com/sitemap.xml

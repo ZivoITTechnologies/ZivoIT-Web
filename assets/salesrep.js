@@ -127,7 +127,7 @@
       '<form class="zai-in" autocomplete="off"><label class="zai-sr" for="zai-q">Message ZIVO</label><input id="zai-q" type="text" maxlength="600" placeholder="' + HINT + '">' +
       '<button type="button" class="zai-ib zai-mic" aria-label="Speak your question" title="Speak">' + ICON.mic + '</button>' +
       '<button type="submit" class="zai-go" aria-label="Send">' + ICON.send + '</button></form>' +
-      '<p class="zai-ft">AI assistant · may make mistakes · details go only to ZIVO IT · <a href="https://wa.me/' + WA + '" target="_blank" rel="noopener noreferrer">WhatsApp a human</a></p>' +
+      '<p class="zai-ft">AI assistant · may make mistakes · <a href="/privacy/" target="_blank">Privacy</a> · <a href="https://wa.me/' + WA + '" target="_blank" rel="noopener noreferrer">WhatsApp a human</a></p>' +
       '</section>';
     document.body.appendChild(root);
     list = root.querySelector('.zai-list'); input = root.querySelector('#zai-q');
