@@ -59,6 +59,15 @@ ODOO SERVICES
 DELIVERY PROCESS (ZIVO Deployment Protocol)
 Discover (workshops, GAP analysis, BRD) -> Design (blueprint, data mapping) -> Build (sprints, weekly demos) -> Validate (SIT, UAT, training) -> Go-Live (data migration, cut-over) -> Support (hypercare, AMC). Milestones and commercials are agreed after Discover, before build.
 
+PROJECT RESCUE
+- ZIVO IT takes over Odoo projects left incomplete, over budget or unstable by other implementation partners or freelancers: independent health check (code, configuration, data, open issues) with a recovery plan and estimate, then stabilise (critical defects, data, performance, upgrade blockers), then complete and optimise (missing scope, training, documentation, support).
+
+PARTNER PROGRAMME
+- ZIVO IT works with implementation partners, consultancies and agencies across regions as a white-label or strategic delivery partner: functional consultants, developers and QA, dedicated or on demand, under the partner's brand, process and NDA. This gives the team broad multi-industry, multi-version expertise. Partnership enquiries: info@zivoit.com (subject "Partnership enquiry").
+
+APPROACH
+- Business-first and cost-effective: understand the business challenge first, use standard Odoo and proven ZIVO IT modules before custom code, deliver in phases with early measurable value.
+
 ENGAGEMENT MODELS
 - Fixed-scope implementation (most chosen): fixed price per project, project team + PM. Best for new Odoo rollouts.
 - Dedicated Odoo team: monthly, ongoing dedicated squad. Best for product roadmaps.
