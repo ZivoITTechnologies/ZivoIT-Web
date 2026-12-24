@@ -177,7 +177,7 @@ void main(){
     const navy = this.props.navy ?? '#063169', blue = this.props.blue ?? '#03539A', sky = this.props.sky ?? '#04BECC';
     c.clearRect(0, 0, W, H);
     const cx = W / 2, cy = H / 2 + H * 0.03, R = Math.min(W * 0.365 * scale, W * 0.45), u = W / 700;
-    const glowR = Math.min(R * 1.28, W / 2 - H * 0.03 - 2);
+    const glowR = Math.max(0, Math.min(R * 1.28, W / 2 - H * 0.03 - 2));
     const ct = Math.cos(tilt), st = Math.sin(tilt);
     let g;
     if (!(labels && this.gl3 && this.gl3.draw(W, H, cx, cy, R, rot, tilt, t))) {
@@ -676,4 +676,14 @@ void main(){
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   pick();
+})();
+
+/* Keep jump links clear of the sticky header, whatever its height on this screen */
+(function () {
+  var h = document.querySelector('header');
+  if (!h) return;
+  function fit() { document.documentElement.style.scrollPaddingTop = (h.getBoundingClientRect().height + 16) + 'px'; }
+  fit();
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(h);
 })();
