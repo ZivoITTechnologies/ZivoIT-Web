@@ -176,7 +176,7 @@ void main(){
     if (!W) return;
     const navy = this.props.navy ?? '#063169', blue = this.props.blue ?? '#03539A', sky = this.props.sky ?? '#04BECC';
     c.clearRect(0, 0, W, H);
-    const cx = W / 2, cy = H / 2 + H * 0.03, R = Math.min(W * 0.365 * scale, W * 0.45), u = W / 700;
+    const small = (cv.clientWidth || W) < 600, cx = W / 2, cy = H / 2 + H * 0.03, R = Math.min(W * (small ? 0.42 : 0.365) * scale, W * (small ? 0.47 : 0.45)), u = W / 700;
     const glowR = Math.max(0, Math.min(R * 1.28, W / 2 - H * 0.03 - 2));
     const ct = Math.cos(tilt), st = Math.sin(tilt);
     let g;

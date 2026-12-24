@@ -68,6 +68,7 @@ header a,header span{white-space:nowrap}
 @media (max-width:900px){.fdr{grid-template-columns:1fr;gap:28px;padding:26px}.fdr-h{font-size:34px}#leadership{padding:64px 20px 24px!important}}
 @media (max-width:420px){.fdr-ch{grid-template-columns:1fr}.fdr-h{font-size:29px}}
 
+@media (max-width:600px){#clients canvas[role="img"]{width:calc(100% + 40px)!important;margin:0 -20px;max-width:none}#clients{padding-top:28px!important}}
 @media (max-width:900px){#faq{grid-template-columns:1fr!important;gap:28px!important}.faqside svg{max-width:300px!important}}
 @media (max-width:760px){.iti{width:42px!important;height:42px!important}.itl b{font-size:21px!important}}
 .ctab{transition:background .3s,color .3s,translate .3s,box-shadow .3s}.ctab:hover{translate:6px 0;box-shadow:0 14px 30px rgba(6,49,105,.14)}.ctab .cta{opacity:.35;transition:opacity .3s,translate .3s}.ctab[aria-selected="true"] .cta,.ctab:hover .cta{opacity:1;translate:4px 0}.cpanel{transition:background .3s}.xlink{transition:border-color .3s,translate .3s,box-shadow .3s}.xlink:hover{border-color:#04BECC!important;translate:0 -4px;box-shadow:0 20px 40px rgba(6,49,105,.12)}
